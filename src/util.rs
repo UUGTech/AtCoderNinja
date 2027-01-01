@@ -12,13 +12,16 @@ macro_rules! cast {
     }};
 }
 
-pub fn split_one_line_command(one_line: &str) -> (&str, Vec<&str>) {
-    let mut v: Vec<&str> = one_line.split(' ').collect();
-    v.reverse();
-    let command = v.pop().unwrap();
-    v.reverse();
+pub fn split_one_line_command(one_line: &str) -> (&str, Vec<String>) {
+    let mut parts = one_line.split(' ');
+    let command = parts.next().unwrap_or_default();
+    // Command runs without a shell. Expand each argument after splitting so
+    // spaces in the home directory stay in the same argument.
+    let args = parts
+        .map(|arg| shellexpand::tilde(arg).into_owned())
+        .collect();
 
-    (command, v)
+    (command, args)
 }
 
 pub fn str_format(format_string: String, vals: &HashMap<String, String>) -> String {

@@ -20,6 +20,9 @@ contest_typeが大文字であることを表します.
 また, contest_idに関しては`{{contest_id_0_pad}}`とすることで, `"009"`のように
 AtCoderのURLに沿った0埋めを表すことが出来ます.
 
+`compile_command` と `execute_command` の引数でも、`~` またはパスの先頭の `~/` はホームディレクトリに展開されます。
+例えば `python3 ~/scripts/main.py` の `~/` は展開されますが、`dir/~/main.py` の `~` はそのままです。
+
 ## <設定例>
 
 AtCoderにC++で参戦している人の例です.

@@ -439,3 +439,37 @@ pub fn make_execute_command(execute_config: HashMap<String, String>) -> Result<S
 
     Ok(command)
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn expand_home_in_command_arguments() {
+        let table = toml::from_str(
+            r#"
+            compile_command = "g++ ~/src/{{problem_id}}.cpp -o ~/bin/run"
+            execute_command = "python3 ~/run.py ~ path/~/file ~name"
+            problem_id = "b"
+            "#,
+        )
+        .unwrap();
+        let config = toml_into_config_map(table, ConfigMap::new()).to_hash_map_string();
+        let home = shellexpand::tilde("~");
+
+        let compile = make_compile_command(config.clone()).unwrap();
+        let (command, args) = split_one_line_command(&compile);
+        assert_eq!(command, "g++");
+        assert_eq!(args[0], format!("{home}/src/b.cpp"));
+        assert_eq!(args[1], "-o");
+        assert_eq!(args[2], format!("{home}/bin/run"));
+
+        let execute = make_execute_command(config).unwrap();
+        let (command, args) = split_one_line_command(&execute);
+        assert_eq!(command, "python3");
+        assert_eq!(args[0], format!("{home}/run.py"));
+        assert_eq!(args[1], home.as_ref());
+        assert_eq!(args[2], "path/~/file");
+        assert_eq!(args[3], "~name");
+    }
+}
